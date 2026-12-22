@@ -2,7 +2,21 @@
 
 Next.js + Supabase application for digesting medical records: matters, record uploads, chronology, charge totals, demand drafts and record Q&A.
 
-**Status:** application core only. The public marketing site, built against the design reference, is not done yet.
+## What's here
+- Public site modelled on the design reference's layout: home, 8 product pages, agent, mass torts, why, about, customers, pricing, security, integrations, support, careers, 4 guides, privacy and terms.
+- App: intake, matters, record upload, AI digest (chronology, charges, diagnoses, gaps), drafts, record Q&A, lien ledger, billing, settings.
+
+## Not built
+- The reference's blog, webinar, whitepaper, press, event and customer-story archives.
+- Phone/SMS intake agents, email inbox ingestion, case management integrations, public API, team/organisation accounts, notifications.
+- The hero uses an original illustration; drop in a licensed photo if you want one (components/site/Art.tsx).
+
+## Before launch
+- Privacy policy and terms are plain drafts; have them reviewed.
+- No HIPAA business associate agreement or SOC 2 certification is claimed. Do not upload protected health information until your obligations (including with Supabase, Google and your host) are covered.
+- Plan names and monthly run limits (lib/plans.ts and reserve_run in the SQL) are defaults to adjust.
+- The Stripe links are test-mode links; swap in live ones and match the webhook secret.
+- Set NEXT_PUBLIC_SUPPORT_EMAIL to show a contact address on the support page.
 
 ## Setup
 1. `npm install`, then copy `.env.example` to `.env.local` and fill it in.

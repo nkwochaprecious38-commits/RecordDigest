@@ -36,7 +36,7 @@ create table public.analyses (
   id uuid primary key default gen_random_uuid(),
   matter_id uuid not null,
   user_id uuid not null default auth.uid(),
-  kind text not null check (kind in ('digest','demand')),
+  kind text not null check (length(kind) between 1 and 40),
   result jsonb not null,
   created_at timestamptz not null default now(),
   foreign key (matter_id, user_id) references public.matters (id, user_id) on delete cascade
@@ -50,6 +50,30 @@ create table public.messages (
   content text not null,
   created_at timestamptz not null default now(),
   foreign key (matter_id, user_id) references public.matters (id, user_id) on delete cascade
+);
+
+create table public.liens (
+  id uuid primary key default gen_random_uuid(),
+  matter_id uuid not null,
+  user_id uuid not null default auth.uid(),
+  holder text not null check (length(holder) between 1 and 200),
+  lien_type text not null default 'Medical',
+  amount numeric(12,2) not null check (amount >= 0),
+  status text not null default 'Open',
+  created_at timestamptz not null default now(),
+  foreign key (matter_id, user_id) references public.matters (id, user_id) on delete cascade
+);
+
+create table public.leads (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  name text not null check (length(name) between 1 and 200),
+  contact text not null default '',
+  incident_date date,
+  description text not null check (length(description) between 1 and 5000),
+  assessment jsonb,
+  matter_id uuid references public.matters on delete set null,
+  created_at timestamptz not null default now()
 );
 
 create table public.usage_events (
@@ -76,6 +100,8 @@ alter table public.matters enable row level security;
 alter table public.documents enable row level security;
 alter table public.analyses enable row level security;
 alter table public.messages enable row level security;
+alter table public.liens enable row level security;
+alter table public.leads enable row level security;
 alter table public.usage_events enable row level security;
 alter table public.subscriptions enable row level security;
 
@@ -89,6 +115,8 @@ create policy "own matters" on public.matters for all using (user_id = auth.uid(
 create policy "own documents" on public.documents for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own analyses" on public.analyses for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own messages" on public.messages for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own liens" on public.liens for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own leads" on public.leads for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "read own usage" on public.usage_events for select using (user_id = auth.uid());
 create policy "read own subscriptions" on public.subscriptions for select using (user_id = auth.uid());
 

@@ -6,3 +6,26 @@ body { color: var(--color-navy); }
 .field { @apply block text-sm font-medium; }
 .field input, .input { @apply mt-1 w-full rounded-md border border-slate-300 px-3 py-2 font-normal; }
 .card { @apply rounded-lg border border-slate-200 p-5; }
+
+/* Public site design system, measured from the reference audit */
+@theme {
+  --color-forest: #174049; --color-night: #11252a; --color-deep: #08262b; --color-lime: #ccef08;
+  --color-banner: #e0f56b; --color-olive: #79a213; --color-pale: #fdfff1; --color-mist: #f9fafb; --color-mint: #edfbc1;
+}
+html { scroll-behavior: smooth; }
+.site { font-family: "Work Sans Variable", Arial, sans-serif; color: var(--color-forest); }
+.wrap { @apply mx-auto w-full max-w-[84rem] px-5 md:px-10 lg:px-20; max-width: 90rem; }
+.sec { @apply py-16 md:py-24; }
+.h1 { @apply text-[2.25rem] md:text-[3rem] font-semibold leading-[1.15] tracking-tight; }
+.h2 { @apply text-[1.75rem] md:text-[2.5rem] font-semibold leading-[1.2] tracking-tight; }
+.h3 { @apply text-lg md:text-xl font-semibold leading-snug; }
+.eyebrow { @apply text-sm font-semibold; }
+@utility b { @apply inline-flex items-center gap-3 rounded-lg border px-4 py-2.5 text-[.95rem] font-medium transition hover:-translate-y-0.5; }
+.b-lime { @apply b border-[#c4e508] bg-lime text-forest; }
+.b-line { @apply b border-current; }
+.on-dark { @apply text-white; }
+.reveal { animation: rise both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.marquee { display: flex; width: max-content; animation: slide 30s linear infinite; }
+@keyframes slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .reveal, .marquee { animation: none; } html { scroll-behavior: auto; } }

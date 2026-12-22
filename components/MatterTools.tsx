@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { DRAFTS } from "@/lib/drafts";
 
 function useTask() {
   const router = useRouter();
@@ -65,17 +66,38 @@ export function RemoveDoc({ id, path }: { id: string; path: string }) {
 
 export function Analyze({ matterId }: { matterId: string }) {
   const { busy, error, run } = useTask();
+  const [kind, setKind] = useState("demand");
+  const start = (k: string) => run(k, () => post("/api/analyze", { matterId, kind: k }));
   return (
     <div>
-      <div className="flex flex-wrap gap-3">
-        {([["digest", "Digest records"], ["demand", "Draft demand letter"]] as const).map(([kind, label]) => (
-          <button key={kind} className="btn" disabled={!!busy} onClick={() => run(kind, () => post("/api/analyze", { matterId, kind }))}>
-            {busy === kind ? "Working…" : label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="btn" disabled={!!busy} onClick={() => start("digest")}>{busy === "digest" ? "Working…" : "Digest records"}</button>
+        <select className="input !mt-0 !w-auto" value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Document type">
+          {Object.entries(DRAFTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <button className="btn" disabled={!!busy} onClick={() => start(kind)}>{busy && busy !== "digest" ? "Drafting…" : "Create draft"}</button>
       </div>
       <Problem text={error} />
     </div>
+  );
+}
+
+export function DraftEditor({ id, title, letter }: { id: string; title: string; letter: string }) {
+  const { busy, error, run } = useTask();
+  const [text, setText] = useState(letter);
+  return (
+    <section className="card">
+      <h2 className="font-semibold">{title} (draft)</h2>
+      <textarea className="input h-80 text-sm" value={text} onChange={(e) => setText(e.target.value)} aria-label={title} />
+      <div className="mt-3 flex gap-3">
+        <button className="btn" disabled={!!busy || text === letter} onClick={() => run("save", async () => {
+          const { error } = await createClient().from("analyses").update({ result: { letter: text } }).eq("id", id);
+          if (error) throw new Error(error.message);
+        })}>{busy ? "Saving…" : "Save edits"}</button>
+        <a className="btn" download={`${title}.txt`} href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`}>Download</a>
+      </div>
+      <Problem text={error} />
+    </section>
   );
 }
 
@@ -94,4 +116,12 @@ export function Ask({ matterId }: { matterId: string }) {
       <Problem text={error} />
     </form>
   );
+}
+
+export function Qualify({ leadId }: { leadId: string }) {
+  const { busy, error, run } = useTask();
+  return (<>
+    <button className="btn" disabled={!!busy} onClick={() => run("q", () => post("/api/intake", { leadId }))}>{busy ? "Working…" : "Assess with AI"}</button>
+    <Problem text={error} />
+  </>);
 }

@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { aiRoute } from "@/lib/run";
 import { Digest, generate } from "@/lib/ai";
-import { loadParts, totals, chronological, usd, UserError } from "@/lib/records";
+import { DRAFTS, DRAFT_KINDS } from "@/lib/drafts";
+import { loadParts, totals, chronological, dedupe, usd, UserError } from "@/lib/records";
 
 export const maxDuration = 180;
-const Input = z.object({ matterId: z.uuid(), kind: z.enum(["digest", "demand"]) });
-const Demand = z.object({ letter: z.string() });
+const Input = z.object({ matterId: z.uuid(), kind: z.enum(["digest", ...DRAFT_KINDS]) });
+const Draft = z.object({ letter: z.string() });
 
 export async function POST(request: Request) {
   return aiRoute(request, Input, "analysis", async ({ supabase, input }) => {
@@ -22,12 +23,12 @@ export async function POST(request: Request) {
     } else {
       const { data } = await supabase.from("analyses").select("result").eq("matter_id", input.matterId).eq("kind", "digest")
         .order("created_at", { ascending: false }).limit(1).maybeSingle();
-      if (!data) throw new UserError("Run a record digest before drafting a demand.");
+      if (!data) throw new UserError("Run a record digest before drafting.");
       const d = Digest.parse(data.result);
       const text = await generate(
-        "Draft a personal injury demand letter from the digest. Use only the facts given, use the stated total of charges exactly, and leave [bracketed] placeholders for anything missing. It is a draft for attorney review.",
-        [{ text: JSON.stringify({ events: chronological(d), diagnoses: d.diagnoses, charges: d.charges, totalCharges: usd(totals(d).total), summary: d.summary }) }], Demand);
-      await save(Demand.parse(JSON.parse(text)));
+        `Draft ${DRAFTS[input.kind]} for a plaintiff firm from the digest. Use only the facts given, use the stated total of charges exactly, and leave [bracketed] placeholders for anything missing. It is a draft for attorney review.`,
+        [{ text: JSON.stringify({ events: chronological(d), diagnoses: d.diagnoses, charges: dedupe(d.charges).unique, totalCharges: usd(totals(d).total), summary: d.summary }) }], Draft);
+      await save(Draft.parse(JSON.parse(text)));
     }
   });
 }

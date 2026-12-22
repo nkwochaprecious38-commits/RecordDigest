@@ -33,3 +33,37 @@ export async function saveProfile(form: FormData) {
   revalidatePath("/dashboard/settings");
   redirect(`/dashboard/settings?${error ? "error=1" : "saved=1"}`);
 }
+
+export async function addLien(form: FormData) {
+  const { supabase } = await requireUser();
+  const l = z.object({ matter_id: z.uuid(), holder: z.string().trim().min(1).max(200), lien_type: z.string().max(40), status: z.string().max(40), amount: z.coerce.number().min(0).max(1e9) })
+    .parse(Object.fromEntries(form));
+  const { error } = await supabase.from("liens").insert(l);
+  if (error) throw new Error("Could not save the lien.");
+  revalidatePath(`/dashboard/matters/${l.matter_id}`);
+}
+
+export async function deleteLien(form: FormData) {
+  const { supabase } = await requireUser();
+  await supabase.from("liens").delete().eq("id", z.uuid().parse(form.get("id")));
+  revalidatePath(`/dashboard/matters/${z.uuid().parse(form.get("matter_id"))}`);
+}
+
+export async function createLead(form: FormData) {
+  const { supabase } = await requireUser();
+  const l = z.object({ name: z.string().trim().min(1).max(200), contact: z.string().trim().max(200), description: z.string().trim().min(1).max(5000), incident_date: z.union([z.iso.date(), z.literal("")]) })
+    .parse(Object.fromEntries(["name", "contact", "description", "incident_date"].map((k) => [k, form.get(k) ?? ""])));
+  const { error } = await supabase.from("leads").insert({ ...l, incident_date: l.incident_date || null });
+  if (error) throw new Error("Could not save the lead.");
+  revalidatePath("/dashboard/intake");
+}
+
+export async function convertLead(form: FormData) {
+  const { supabase } = await requireUser();
+  const { data: lead } = await supabase.from("leads").select("*").eq("id", z.uuid().parse(form.get("id"))).single();
+  if (!lead || lead.matter_id) redirect("/dashboard/intake");
+  const { data, error } = await supabase.from("matters").insert({ title: `${lead.name} intake`, client_name: lead.name, incident_date: lead.incident_date }).select("id").single();
+  if (error) throw new Error("Could not create the matter.");
+  await supabase.from("leads").update({ matter_id: data.id }).eq("id", lead.id);
+  redirect(`/dashboard/matters/${data.id}`);
+}

@@ -9,7 +9,7 @@ import { UserError } from "./records";
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 // Shared guard for AI routes: same origin, signed in, owns the matter, within plan limit.
-export async function aiRoute<T extends { matterId: string }>(
+export async function aiRoute<T extends { matterId?: string }>(
   request: Request, schema: z.ZodType<T>, kind: string,
   work: (ctx: { supabase: SupabaseClient; user: User; input: T }) => Promise<void>,
 ) {
@@ -21,8 +21,10 @@ export async function aiRoute<T extends { matterId: string }>(
   const input = schema.safeParse(await request.json().catch(() => null));
   if (!input.success) return fail("Invalid request.", 400);
   if (!aiConfigured()) return fail("AI processing is not configured yet (GEMINI_API_KEY is missing).", 503);
-  const { data: matter } = await supabase.from("matters").select("id").eq("id", input.data.matterId).maybeSingle();
-  if (!matter) return fail("Matter not found.", 404);
+  if (input.data.matterId) {
+    const { data: matter } = await supabase.from("matters").select("id").eq("id", input.data.matterId).maybeSingle();
+    if (!matter) return fail("Matter not found.", 404);
+  }
   const { data: runId, error } = await supabase.rpc("reserve_run", { run_kind: kind });
   if (error) return fail("Could not check your usage.", 500);
   if (!runId) return fail("You have used this month's AI runs. Upgrade on the Billing page.", 402);

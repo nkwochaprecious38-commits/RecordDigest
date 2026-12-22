@@ -20,10 +20,19 @@ export async function loadParts(supabase: SupabaseClient, matterId: string): Pro
 export class UserError extends Error {}
 
 // Totals and ordering are computed here, never by the model.
+export function dedupe(charges: Digest["charges"]) {
+  const seen = new Set<string>(), unique: Digest["charges"] = [], duplicates: Digest["charges"] = [];
+  for (const c of charges) {
+    const key = [c.date, c.provider, c.description, Math.round(c.amount * 100)].join("|").toLowerCase();
+    (seen.has(key) ? duplicates : unique).push(c);
+    seen.add(key);
+  }
+  return { unique, duplicates };
+}
 export function totals(d: Digest) {
   const byProvider = new Map<string, number>();
   let cents = 0;
-  for (const c of d.charges) {
+  for (const c of dedupe(d.charges).unique) {
     const v = Math.round(c.amount * 100);
     cents += v;
     byProvider.set(c.provider, (byProvider.get(c.provider) ?? 0) + v);
