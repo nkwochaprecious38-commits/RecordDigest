@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     const answer = await generate(
       "Answer the question using only the attached records. Cite the document name for each fact. If the records do not say, say so.",
       [...parts, { text: `Question: ${input.question}` }]);
-    const { error } = await supabase.from("messages").insert([
+    const { error } = await supabase.from("rd_messages").insert([
       { matter_id: input.matterId, role: "user", content: input.question, created_at: new Date(Date.now() - 1).toISOString() },
       { matter_id: input.matterId, role: "assistant", content: answer },
     ]);

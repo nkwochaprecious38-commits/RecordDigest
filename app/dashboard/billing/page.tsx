@@ -6,9 +6,9 @@ export default async function Page() {
   const { supabase, user } = await requireUser();
   const month = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)).toISOString();
   const [profile, usage, subs] = await Promise.all([
-    supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle(),
-    supabase.from("usage_events").select("id", { count: "exact", head: true }).gte("created_at", month),
-    supabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
+    supabase.from("rd_profiles").select("plan").eq("id", user.id).maybeSingle(),
+    supabase.from("rd_usage_events").select("id", { count: "exact", head: true }).gte("created_at", month),
+    supabase.from("rd_subscriptions").select("*").order("created_at", { ascending: false }),
   ]);
   const plan = planFor(profile.data?.plan);
   return (

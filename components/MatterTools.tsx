@@ -35,10 +35,10 @@ export function Upload({ matterId, userId }: { matterId: string; userId: string 
               for (const file of files) {
                 if (file.size > 15 * 1024 * 1024) throw new Error(`${file.name} is larger than 15 MB.`);
                 const path = `${userId}/${matterId}/${crypto.randomUUID()}`;
-                const up = await supabase.storage.from("records").upload(path, file, { contentType: file.type });
+                const up = await supabase.storage.from("rd-records").upload(path, file, { contentType: file.type });
                 if (up.error) throw new Error(`${file.name}: ${up.error.message}`);
-                const row = await supabase.from("documents").insert({ matter_id: matterId, name: file.name, storage_path: path, mime_type: file.type, size_bytes: file.size });
-                if (row.error) { await supabase.storage.from("records").remove([path]); throw new Error(`${file.name}: ${row.error.message}`); }
+                const row = await supabase.from("rd_documents").insert({ matter_id: matterId, name: file.name, storage_path: path, mime_type: file.type, size_bytes: file.size });
+                if (row.error) { await supabase.storage.from("rd-records").remove([path]); throw new Error(`${file.name}: ${row.error.message}`); }
               }
               input.value = "";
             });
@@ -55,9 +55,9 @@ export function RemoveDoc({ id, path }: { id: string; path: string }) {
   return (<>
     <button className="text-sm underline" disabled={!!busy} onClick={() => run("remove", async () => {
       const supabase = createClient();
-      const file = await supabase.storage.from("records").remove([path]);
+      const file = await supabase.storage.from("rd-records").remove([path]);
       if (file.error) throw new Error(file.error.message);
-      const row = await supabase.from("documents").delete().eq("id", id);
+      const row = await supabase.from("rd_documents").delete().eq("id", id);
       if (row.error) throw new Error(row.error.message);
     })}>Remove</button>
     <Problem text={error} />
@@ -91,7 +91,7 @@ export function DraftEditor({ id, title, letter }: { id: string; title: string; 
       <textarea className="input h-80 text-sm" value={text} onChange={(e) => setText(e.target.value)} aria-label={title} />
       <div className="mt-3 flex gap-3">
         <button className="btn" disabled={!!busy || text === letter} onClick={() => run("save", async () => {
-          const { error } = await createClient().from("analyses").update({ result: { letter: text } }).eq("id", id);
+          const { error } = await createClient().from("rd_analyses").update({ result: { letter: text } }).eq("id", id);
           if (error) throw new Error(error.message);
         })}>{busy ? "Saving…" : "Save edits"}</button>
         <a className="btn" download={`${title}.txt`} href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`}>Download</a>

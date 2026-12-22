@@ -6,7 +6,7 @@ import { convertLead, createLead } from "../actions";
 export const metadata = { title: "Intake" };
 export default async function Page() {
   const { supabase } = await requireUser();
-  const { data: leads, error } = await supabase.from("leads").select("*").order("created_at", { ascending: false });
+  const { data: leads, error } = await supabase.from("rd_leads").select("*").order("created_at", { ascending: false });
   if (error) return <p role="alert">Could not load leads. Confirm the database migration has been run.</p>;
   return (
     <>

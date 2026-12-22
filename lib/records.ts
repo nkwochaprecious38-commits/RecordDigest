@@ -4,13 +4,13 @@ import type { Digest, Part } from "./ai";
 export const MAX_TOTAL_BYTES = 15 * 1024 * 1024;
 
 export async function loadParts(supabase: SupabaseClient, matterId: string): Promise<Part[]> {
-  const { data: docs, error } = await supabase.from("documents").select("*").eq("matter_id", matterId).order("created_at");
+  const { data: docs, error } = await supabase.from("rd_documents").select("*").eq("matter_id", matterId).order("created_at");
   if (error) throw new Error("Could not load documents");
   if (!docs?.length) throw new UserError("Upload at least one record first.");
   if (docs.reduce((n, d) => n + d.size_bytes, 0) > MAX_TOTAL_BYTES) throw new UserError("Records in this matter exceed 15 MB, the current analysis limit.");
   const parts: Part[] = [];
   for (const d of docs) {
-    const { data, error } = await supabase.storage.from("records").download(d.storage_path);
+    const { data, error } = await supabase.storage.from("rd-records").download(d.storage_path);
     if (error) throw new Error("Could not read a stored file");
     parts.push({ text: `Document: ${d.name}` });
     parts.push({ inlineData: { mimeType: d.mime_type, data: Buffer.from(await data.arrayBuffer()).toString("base64") } });

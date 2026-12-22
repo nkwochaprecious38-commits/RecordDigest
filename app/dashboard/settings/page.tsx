@@ -6,7 +6,7 @@ export const metadata = { title: "Settings" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const q = await searchParams;
   const { supabase, user } = await requireUser();
-  const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  const { data } = await supabase.from("rd_profiles").select("*").eq("id", user.id).maybeSingle();
   return (
     <div className="max-w-md">
       <h1 className="text-2xl font-semibold">Settings</h1>

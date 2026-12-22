@@ -11,7 +11,7 @@ const Draft = z.object({ letter: z.string() });
 export async function POST(request: Request) {
   return aiRoute(request, Input, "analysis", async ({ supabase, input }) => {
     const save = async (result: object) => {
-      const { error } = await supabase.from("analyses").insert({ matter_id: input.matterId, kind: input.kind, result });
+      const { error } = await supabase.from("rd_analyses").insert({ matter_id: input.matterId, kind: input.kind, result });
       if (error) throw new Error(error.message);
     };
     if (input.kind === "digest") {
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
         parts, Digest);
       await save(Digest.parse(JSON.parse(text)));
     } else {
-      const { data } = await supabase.from("analyses").select("result").eq("matter_id", input.matterId).eq("kind", "digest")
+      const { data } = await supabase.from("rd_analyses").select("result").eq("matter_id", input.matterId).eq("kind", "digest")
         .order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (!data) throw new UserError("Run a record digest before drafting.");
       const d = Digest.parse(data.result);

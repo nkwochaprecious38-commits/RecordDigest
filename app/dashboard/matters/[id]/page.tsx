@@ -10,13 +10,13 @@ export const metadata = { title: "Matter" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, user } = await requireUser();
-  const { data: matter } = await supabase.from("matters").select("*").eq("id", id).maybeSingle();
+  const { data: matter } = await supabase.from("rd_matters").select("*").eq("id", id).maybeSingle();
   if (!matter) notFound();
   const [docs, analyses, messages, liens] = await Promise.all([
-    supabase.from("documents").select("*").eq("matter_id", id).order("created_at"),
-    supabase.from("analyses").select("*").eq("matter_id", id).order("created_at", { ascending: false }),
-    supabase.from("messages").select("*").eq("matter_id", id).order("created_at"),
-    supabase.from("liens").select("*").eq("matter_id", id).order("created_at"),
+    supabase.from("rd_documents").select("*").eq("matter_id", id).order("created_at"),
+    supabase.from("rd_analyses").select("*").eq("matter_id", id).order("created_at", { ascending: false }),
+    supabase.from("rd_messages").select("*").eq("matter_id", id).order("created_at"),
+    supabase.from("rd_liens").select("*").eq("matter_id", id).order("created_at"),
   ]);
   const digest = Digest.safeParse(analyses.data?.find((a) => a.kind === "digest")?.result).data;
   const drafts = DRAFT_KINDS.flatMap((k) => { const a = analyses.data?.find((x) => x.kind === k); return a ? [{ ...a, title: DRAFTS[k] }] : []; });

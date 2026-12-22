@@ -14,7 +14,7 @@ Next.js + Supabase application for digesting medical records: matters, record up
 ## Before launch
 - Privacy policy and terms are plain drafts; have them reviewed.
 - No HIPAA business associate agreement or SOC 2 certification is claimed. Do not upload protected health information until your obligations (including with Supabase, Google and your host) are covered.
-- Plan names and monthly run limits (lib/plans.ts and reserve_run in the SQL) are defaults to adjust.
+- Plan names and monthly run limits (lib/plans.ts and rd_reserve_run in the SQL) are defaults to adjust.
 - The Stripe links are test-mode links; swap in live ones and match the webhook secret.
 - Set NEXT_PUBLIC_SUPPORT_EMAIL to show a contact address on the support page.
 

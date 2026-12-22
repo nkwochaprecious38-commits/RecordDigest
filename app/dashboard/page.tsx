@@ -5,7 +5,7 @@ import { createMatter } from "./actions";
 export const metadata = { title: "Matters" };
 export default async function Page() {
   const { supabase } = await requireUser();
-  const { data: matters, error } = await supabase.from("matters").select("*, documents(count)").order("created_at", { ascending: false });
+  const { data: matters, error } = await supabase.from("rd_matters").select("*, rd_documents(count)").order("created_at", { ascending: false });
   if (error) return <p role="alert">Could not load your matters. Confirm the database migration in supabase/migrations has been run.</p>;
   return (
     <>
@@ -20,7 +20,7 @@ export default async function Page() {
         {matters.map((m) => (
           <li key={m.id}><Link href={`/dashboard/matters/${m.id}`} className="card flex justify-between">
             <span><b>{m.title}</b><br /><span className="text-sm text-slate-500">{m.client_name}</span></span>
-            <span className="text-sm">{m.documents[0]?.count ?? 0} records</span>
+            <span className="text-sm">{m.rd_documents[0]?.count ?? 0} records</span>
           </Link></li>
         ))}
         {!matters.length && <li className="text-slate-500">No matters yet. Create one to upload records.</li>}
