@@ -20,7 +20,7 @@ Next.js + Supabase application for digesting medical records: matters, record up
 
 ## Setup
 1. `npm install`, then copy `.env.example` to `.env.local` and fill it in.
-2. Supabase > SQL Editor: run `supabase/migrations/0001_init.sql` once.
+2. Supabase > SQL Editor: run `supabase/migrations/0001_init.sql`, then `0002_grants.sql`, once each.
 3. Supabase > Authentication > URL Configuration: set the Site URL and add `<site>/auth/callback` to the redirect URLs (password reset needs this).
 4. Stripe: add a webhook to `<site>/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `customer.subscription.deleted`.
 5. `npm run dev`
