@@ -1,0 +1,8 @@
+@import "tailwindcss";
+/* Provisional tokens from the logo; to be replaced after the reference design audit. */
+@theme { --color-navy: #1b2a49; --color-brand: #06a57f; }
+body { color: var(--color-navy); }
+.btn { @apply inline-flex items-center justify-center rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50; }
+.field { @apply block text-sm font-medium; }
+.field input, .input { @apply mt-1 w-full rounded-md border border-slate-300 px-3 py-2 font-normal; }
+.card { @apply rounded-lg border border-slate-200 p-5; }
