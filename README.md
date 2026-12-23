@@ -26,4 +26,4 @@ Next.js + Supabase application for digesting medical records: matters, record up
 5. `npm run dev`
 
 ## Deploying on Hostinger
-Use a plan with Node.js web apps (Node 20 or later). Import this repository, set the variables from `.env.example`, build with `npm run build` and start with `npm start`. `NEXT_PUBLIC_*` values are read at build time.
+Use a plan with Node.js web apps (Node 22 (select it in the build settings)). Import this repository, set the variables from `.env.example`, build with `npm run build` and start with `npm start`. `NEXT_PUBLIC_*` values are read at build time.
