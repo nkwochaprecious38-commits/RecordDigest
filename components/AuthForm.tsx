@@ -48,7 +48,7 @@ export default function AuthForm({ mode, linkError }: { mode: Mode; linkError?: 
 
   return (
     <main className="mx-auto max-w-sm px-6 py-16">
-      <Link href="/"><img src="/logo-wordmark.png" alt="RecordDigest" className="h-8" /></Link>
+      <Link href="/"><img src="/logo-wordmark-olive.png" alt="RecordDigest" className="h-8" /></Link>
       <h1 className="mt-10 text-2xl font-semibold">{TITLES[mode][0]}</h1>
       <form onSubmit={submit} className="mt-6 space-y-4">
         {mode === "signup" && (<>

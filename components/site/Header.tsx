@@ -20,7 +20,7 @@ export default function Header() {
       </div>
       <header className={`relative z-30 ${path === "/" && !open ? "!absolute w-full text-white" : open || dark ? "bg-night text-white" : "bg-white text-forest"}`}>
         <div className="wrap flex h-[76px] items-center justify-between gap-4">
-          <Link href="/" aria-label="RecordDigest home" className="flex shrink-0 items-center gap-2"><span className="rounded-md bg-white p-1"><img src="/logo-mark.png" alt="" className="h-7 w-auto" /></span><img src={light ? "/logo-wordmark.png" : "/logo-wordmark-light.png"} alt="RecordDigest" className="h-6" /></Link>
+          <Link href="/" aria-label="RecordDigest home" className="flex shrink-0 items-center gap-2"><img src={light ? "/logo-mark-olive.png" : "/logo-mark-lime.png"} alt="" className="h-9 w-auto" /><img src={light ? "/logo-wordmark-olive.png" : "/logo-wordmark-lime.png"} alt="RecordDigest" className="h-6" /></Link>
           <nav className="hidden items-center gap-7 text-[.95rem] lg:flex">
             {MENUS.map((m) => m.href ? <Link key={m.label} href={m.href} className="hover:opacity-70">{m.label}</Link> : (
               <div key={m.label} className="group relative">
